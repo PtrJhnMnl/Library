@@ -11,17 +11,19 @@ local Ssamachi = loadstring(game:HttpGet("https://raw.githubusercontent.com/PtrJ
 **Example**
 
 ```lua
-local Window = Ssamachi:CreateWindow({ Title = "Ssamachi" })
+local Window = Ssamachi:CreateWindow({
+    Title = "Ssamachi",
+    ConfigName = "MyConfig",
+})
 ```
 
 **Parameter Table**
 
 | Arg | Type | Default | Required |
 |---|---|---|---|
-| `Title` | string | `nil` | Yes |
-| `SubTitle` | string | `nil` | No |
+| `Title` | string | `nil` | No |
+| `PlaceId` | number | `game.PlaceId` | No |
 | `Icon` | string / number | `nil` | No |
-| `Image` | string / number | `nil` | No |
 | `Size` | UDim2 | `UDim2.fromOffset(600, 480)` | No |
 | `TabWidth` | number | `160` | No |
 | `ConfigName` | string | `nil` | No |
@@ -88,7 +90,13 @@ Returns: `Section`
 
 ### Elements
 
-All elements accept `(Idx, Config)` where `Idx` is a unique string identifier used for saving/loading. `Button` and `Paragraph` are the only elements that do not require an `Idx`.
+All saveable elements accept either `(Config)` or `(IgnoreConfig, Config)`:
+
+- `Config.Title` is used automatically as the config key/flag.
+- Pass `true` as the first argument (`AddElement(true, { ... })`) to ignore saving/loading for that element.
+- Passing `false` or omitting it (`AddElement({ ... })` / `AddElement(false, { ... })`) saves and loads the element normally.
+
+`Button` and `Paragraph` are never saved.
 
 Shared element methods available where applicable:
 
@@ -123,19 +131,27 @@ Section:AddButton({
 
 Returns: `Button`
 
-Note: Buttons are not saved or loaded by the config system and do not require an `Idx`.
+Note: Buttons are not saved or loaded by the config system.
 
 ---
 
-#### `Section:AddToggle(Idx, Config)`
+#### `Section:AddToggle([IgnoreConfig,] Config)`
 
 **Example**
 
 ```lua
-Section:AddToggle("MyToggle", {
+Section:AddToggle({
     Title = "Toggle",
     Callback = function(Value)
         print("Toggle:", Value)
+    end
+})
+
+-- Ignore config saving for this toggle:
+Section:AddToggle(true, {
+    Title = "Temp Toggle",
+    Callback = function(Value)
+        print("Temp Toggle:", Value)
     end
 })
 ```
@@ -144,6 +160,7 @@ Section:AddToggle("MyToggle", {
 
 | Arg | Type | Default | Required |
 |---|---|---|---|
+| `IgnoreConfig` | boolean | `false` | No |
 | `Title` | string | `nil` | Yes |
 | `Description` | string | `nil` | No |
 | `Default` | boolean | `false` | No |
@@ -158,12 +175,12 @@ Element methods:
 
 ---
 
-#### `Section:AddSlider(Idx, Config)`
+#### `Section:AddSlider([IgnoreConfig,] Config)`
 
 **Example**
 
 ```lua
-Section:AddSlider("MySlider", {
+Section:AddSlider({
     Title = "Slider",
     Default = 50,
     Min = 0,
@@ -179,6 +196,7 @@ Section:AddSlider("MySlider", {
 
 | Arg | Type | Default | Required |
 |---|---|---|---|
+| `IgnoreConfig` | boolean | `false` | No |
 | `Title` | string | `nil` | Yes |
 | `Description` | string | `nil` | No |
 | `Default` | number | `nil` | Yes |
@@ -196,12 +214,12 @@ Element methods:
 
 ---
 
-#### `Section:AddDropdown(Idx, Config)`
+#### `Section:AddDropdown([IgnoreConfig,] Config)`
 
 **Example**
 
 ```lua
-Section:AddDropdown("MyDropdown", {
+Section:AddDropdown({
     Title = "Dropdown",
     Values = { "One", "Two", "Three" },
     Callback = function(Value)
@@ -214,6 +232,7 @@ Section:AddDropdown("MyDropdown", {
 
 | Arg | Type | Default | Required |
 |---|---|---|---|
+| `IgnoreConfig` | boolean | `false` | No |
 | `Title` | string | `nil` | Yes |
 | `Description` | string | `nil` | No |
 | `Values` | table | `nil` | Yes |
@@ -233,12 +252,12 @@ Element methods:
 
 ---
 
-#### `Section:AddKeybind(Idx, Config)`
+#### `Section:AddKeybind([IgnoreConfig,] Config)`
 
 **Example**
 
 ```lua
-Section:AddKeybind("MyKeybind", {
+Section:AddKeybind({
     Title = "Keybind",
     Default = "E",
     Callback = function(Value)
@@ -251,6 +270,7 @@ Section:AddKeybind("MyKeybind", {
 
 | Arg | Type | Default | Required |
 |---|---|---|---|
+| `IgnoreConfig` | boolean | `false` | No |
 | `Title` | string | `nil` | Yes |
 | `Description` | string | `nil` | No |
 | `Default` | string | `nil` | Yes |
@@ -269,12 +289,12 @@ Element methods:
 
 ---
 
-#### `Section:AddColorpicker(Idx, Config)`
+#### `Section:AddColorpicker([IgnoreConfig,] Config)`
 
 **Example**
 
 ```lua
-Section:AddColorpicker("MyColor", {
+Section:AddColorpicker({
     Title = "Color",
     Default = Color3.fromRGB(255, 0, 0),
     Callback = function(Value)
@@ -287,6 +307,7 @@ Section:AddColorpicker("MyColor", {
 
 | Arg | Type | Default | Required |
 |---|---|---|---|
+| `IgnoreConfig` | boolean | `false` | No |
 | `Title` | string | `nil` | Yes |
 | `Description` | string | `nil` | No |
 | `Default` | Color3 | `nil` | Yes |
@@ -303,12 +324,12 @@ Element methods:
 
 ---
 
-#### `Section:AddInput(Idx, Config)`
+#### `Section:AddInput([IgnoreConfig,] Config)`
 
 **Example**
 
 ```lua
-Section:AddInput("MyInput", {
+Section:AddInput({
     Title = "Input",
     Callback = function(Value)
         print("Input:", Value)
@@ -320,6 +341,7 @@ Section:AddInput("MyInput", {
 
 | Arg | Type | Default | Required |
 |---|---|---|---|
+| `IgnoreConfig` | boolean | `false` | No |
 | `Title` | string | `nil` | Yes |
 | `Description` | string | `nil` | No |
 | `Default` | string | `""` | No |
@@ -464,7 +486,7 @@ Elements are ordered strictly by creation order. Each `Add*` call assigns an inc
 
 ### Config Persistence
 
-The following element types are saved and loaded automatically when a `ConfigName` is set:
+The following element types are saved and loaded automatically when a `ConfigName` is set (unless `true` is passed as the first argument):
 
 - `Toggle`
 - `Slider`
