@@ -23,7 +23,6 @@ local Window = Ssamachi:CreateWindow({
 |---|---|---|---|
 | `Title` | string | `nil` | No |
 | `PlaceId` | number | `game.PlaceId` | No |
-| `Icon` | string / number | `nil` | No |
 | `Size` | UDim2 | `UDim2.fromOffset(600, 480)` | No |
 | `TabWidth` | number | `160` | No |
 | `ConfigName` | string | `nil` | No |
