@@ -4,6 +4,7 @@ local CloneRef = cloneref or function(Object)
     return Object
 end
 
+local MarketplaceService = CloneRef(game:GetService("MarketplaceService"))
 local UserInputService = CloneRef(game:GetService("UserInputService"))
 local TextService = CloneRef(game:GetService("TextService"))
 local HttpService = CloneRef(game:GetService("HttpService"))
@@ -18,7 +19,6 @@ local Icons = loadstring(game:HttpGet("https://molto.pages.dev/source.lua"))()
 Icons.SetProvider("material")
 
 local Mobile = table.find({ Enum.Platform.IOS, Enum.Platform.Android }, UserInputService:GetPlatform()) ~= nil
-
 local ProtectGui = protectgui or (syn and syn.protect_gui) or function() end
 
 local Themes = {
@@ -67,7 +67,7 @@ local Themes = {
 }
 
 local Library = {
-    Version = "1.0.1",
+    Version = "1.0.4",
     OpenFrames = {},
     Options = {},
     Themes = { "Darker" },
@@ -241,7 +241,7 @@ Library.Creator = Creator
 
 local New = Creator.New
 
-local ParentGui = (gethui and gethui()) or LocalPlayer:WaitForChild("PlayerGui")
+local ParentGui = LocalPlayer.PlayerGui
 local GUI = New("ScreenGui", {
     Parent = ParentGui,
 })
@@ -848,6 +848,10 @@ Components.Tab = (function()
             Library.AttachElementMethods(Tab)
         end
 
+        if #TabModule.Tabs == 1 and (TabModule.SelectedTab == 0 or TabModule.SelectedTab == nil) then
+            TabModule:SelectTab(1)
+        end
+
         return Tab
     end
 
@@ -868,7 +872,13 @@ Components.Tab = (function()
         end
 
         if Window.Selector then
-            Window.Selector.Position = UDim2.new(0, 0, 0, Window.TabHolderTop + TabModule:GetCurrentTabPos() + 16)
+            local SelectedTabObj = TabModule.Tabs[Tab]
+
+            if SelectedTabObj and SelectedTabObj.Frame then
+                Window.Selector.Parent = SelectedTabObj.Frame
+                Window.Selector.AnchorPoint = Vector2.new(0, 0.5)
+                Window.Selector.Position = UDim2.new(0, 0, 0.5, 0)
+            end
         end
     end
 
@@ -1452,17 +1462,6 @@ Components.TitleBar = (function()
     return function(Config)
         local TitleBar = {}
 
-        local TitleBarIconLabel = Config.Icon and New("ImageLabel", {
-            Size = UDim2.fromOffset(20, 20),
-            BackgroundTransparency = 1,
-            LayoutOrder = 1,
-            ThemeTag = { ImageColor3 = "Text" },
-        }) or nil
-
-        if TitleBarIconLabel then
-            Library:ApplyIcon(TitleBarIconLabel, Config.Icon)
-        end
-
         local TitleText = New("TextLabel", {
             RichText = true,
             Text = Config.Title,
@@ -1477,7 +1476,7 @@ Components.TitleBar = (function()
             Size = UDim2.fromScale(0, 1),
             AutomaticSize = Enum.AutomaticSize.X,
             BackgroundTransparency = 1,
-            LayoutOrder = Config.Icon and 2 or 1,
+            LayoutOrder = 1,
             ThemeTag = { TextColor3 = "Text" },
         })
 
@@ -1594,11 +1593,10 @@ Components.Window = (function()
         local AllElements = {}
 
         local ImageAsset = Config.Image
-        local HasImage = ImageAsset and ImageAsset ~= nil
         local ImageSize = Window.TabWidth - 24
         local TopOffset = 0
 
-        local ImageFrame = HasImage and New("ImageLabel", {
+        local ImageFrame = New("ImageLabel", {
             Size = UDim2.new(0, ImageSize, 0, ImageSize),
             Position = UDim2.new(0.5, 0, 0, TopOffset),
             AnchorPoint = Vector2.new(0.5, 0),
@@ -1608,37 +1606,25 @@ Components.Window = (function()
             Visible = true,
         }, {
             New("UICorner", { CornerRadius = UDim.new(0, 6) }),
-        }) or nil
+        })
 
-        if HasImage then
-            Library:ApplyIcon(ImageFrame, ImageAsset)
-        end
+        Library:ApplyIcon(ImageFrame, ImageAsset)
 
-        Window.HasImage = HasImage
+        Window.HasImage = true
         Window.ImageFrame = ImageFrame
         Window.ImageSize = ImageSize
         Window.TopOffset = TopOffset
 
-        local ImageDivider
+        local ImageDivider = New("Frame", {
+            BackgroundTransparency = 0.5,
+            Size = UDim2.new(1, 0, 0, 1),
+            Position = UDim2.new(0, 0, 0, ImageSize + 10),
+            ZIndex = 10,
+            Parent = TabFrame,
+            ThemeTag = { BackgroundColor3 = "TitleBarLine" },
+        })
 
-        if HasImage then
-            ImageDivider = New("Frame", {
-                BackgroundTransparency = 0.5,
-                Size = UDim2.new(1, 0, 0, 1),
-                Position = UDim2.new(0, 0, 0, ImageSize + 10),
-                ZIndex = 10,
-                Parent = TabFrame,
-                ThemeTag = { BackgroundColor3 = "TitleBarLine" },
-            })
-        end
-
-        local TabHolderTop
-
-        if HasImage then
-            TabHolderTop = ImageSize + 10 + TopOffset + 6
-        else
-            TabHolderTop = TopOffset + 6
-        end
+        local TabHolderTop = ImageSize + 10 + TopOffset + 6
 
         Window.TabHolderTop = TabHolderTop
 
@@ -1697,7 +1683,6 @@ Components.Window = (function()
         }, {
             ImageFrame,
             Window.TabHolder,
-            Selector,
         })
 
         Window.TabFrame = TabFrame
@@ -1741,7 +1726,6 @@ Components.Window = (function()
         Window.TitleBar = Components.TitleBar({
             Title = Config.Title,
             SubTitle = Config.SubTitle,
-            Icon = Config.Icon,
             Parent = Window.Root,
         })
 
@@ -2015,12 +1999,6 @@ Components.Window = (function()
             TabModule:SelectTab(Tab)
         end
 
-        Creator.AddSignal(Window.TabHolder:GetPropertyChangedSignal("CanvasPosition"), function()
-            if TabModule.SelectedTab > 0 then
-                Selector.Position = UDim2.new(0, 0, 0, Window.TabHolderTop + TabModule:GetCurrentTabPos() + 16)
-            end
-        end)
-
         return Window
     end
 end)()
@@ -2067,6 +2045,13 @@ ElementsTable.Toggle = (function()
     Element.__type = "Toggle"
 
     function Element:New(Idx, Config)
+        if type(Idx) == "table" then
+            Config = Idx
+            Idx = Config.Title
+        elseif type(Idx) == "boolean" then
+            local IgnoreConfig = Idx
+            Idx = (not IgnoreConfig and Config) and Config.Title or nil
+        end
         assert(Config.Title, "Toggle - Missing Title")
 
         local Toggle = {
@@ -2148,7 +2133,9 @@ ElementsTable.Toggle = (function()
 
         Toggle:SetValue(Toggle.Value)
 
-        Library.Options[Idx] = Toggle
+        if Idx then
+            Library.Options[Idx] = Toggle
+        end
 
         return Toggle
     end
@@ -2162,6 +2149,13 @@ ElementsTable.Dropdown = (function()
     Element.__type = "Dropdown"
 
     function Element:New(Idx, Config)
+        if type(Idx) == "table" then
+            Config = Idx
+            Idx = Config.Title
+        elseif type(Idx) == "boolean" then
+            local IgnoreConfig = Idx
+            Idx = (not IgnoreConfig and Config) and Config.Title or nil
+        end
         local Dropdown = {
             Values = Config.Values,
             Value = Config.Default,
@@ -2871,7 +2865,9 @@ ElementsTable.Dropdown = (function()
             Dropdown:Display()
         end
 
-        Library.Options[Idx] = Dropdown
+        if Idx then
+            Library.Options[Idx] = Dropdown
+        end
 
         return Dropdown
     end
@@ -2908,6 +2904,13 @@ ElementsTable.Slider = (function()
     Element.__type = "Slider"
 
     function Element:New(Idx, Config)
+        if type(Idx) == "table" then
+            Config = Idx
+            Idx = Config.Title
+        elseif type(Idx) == "boolean" then
+            local IgnoreConfig = Idx
+            Idx = (not IgnoreConfig and Config) and Config.Title or nil
+        end
         assert(Config.Title, "Slider - Missing Title.")
         assert(Config.Default, "Slider - Missing default value.")
         assert(Config.Min, "Slider - Missing minimum value.")
@@ -3191,7 +3194,9 @@ ElementsTable.Slider = (function()
 
         Slider:SetValue(Config.Default)
 
-        Library.Options[Idx] = Slider
+        if Idx then
+            Library.Options[Idx] = Slider
+        end
 
         return Slider
     end
@@ -3205,6 +3210,13 @@ ElementsTable.Keybind = (function()
     Element.__type = "Keybind"
 
     function Element:New(Idx, Config)
+        if type(Idx) == "table" then
+            Config = Idx
+            Idx = Config.Title
+        elseif type(Idx) == "boolean" then
+            local IgnoreConfig = Idx
+            Idx = (not IgnoreConfig and Config) and Config.Title or nil
+        end
         assert(Config.Title, "KeyBind - Missing Title")
         assert(Config.Default, "KeyBind - Missing default value.")
 
@@ -3379,7 +3391,9 @@ ElementsTable.Keybind = (function()
             end
         end)
 
-        Library.Options[Idx] = Keybind
+        if Idx then
+            Library.Options[Idx] = Keybind
+        end
 
         return Keybind
     end
@@ -3393,6 +3407,13 @@ ElementsTable.Colorpicker = (function()
     Element.__type = "Colorpicker"
 
     function Element:New(Idx, Config)
+        if type(Idx) == "table" then
+            Config = Idx
+            Idx = Config.Title
+        elseif type(Idx) == "boolean" then
+            local IgnoreConfig = Idx
+            Idx = (not IgnoreConfig and Config) and Config.Title or nil
+        end
         assert(Config.Title, "Colorpicker - Missing Title")
         assert(Config.Default, "AddColorPicker: Missing default value.")
 
@@ -3890,7 +3911,9 @@ ElementsTable.Colorpicker = (function()
 
         Colorpicker:Display()
 
-        Library.Options[Idx] = Colorpicker
+        if Idx then
+            Library.Options[Idx] = Colorpicker
+        end
 
         return Colorpicker
     end
@@ -3904,6 +3927,13 @@ ElementsTable.Input = (function()
     Element.__type = "Input"
 
     function Element:New(Idx, Config)
+        if type(Idx) == "table" then
+            Config = Idx
+            Idx = Config.Title
+        elseif type(Idx) == "boolean" then
+            local IgnoreConfig = Idx
+            Idx = (not IgnoreConfig and Config) and Config.Title or nil
+        end
         assert(Config.Title, "Input - Missing Title")
 
         Config.Callback = Config.Callback or function() end
@@ -3983,7 +4013,9 @@ ElementsTable.Input = (function()
             Library.Options[Idx] = nil
         end
 
-        Library.Options[Idx] = Input
+        if Idx then
+            Library.Options[Idx] = Input
+        end
 
         return Input
     end
@@ -4197,12 +4229,19 @@ Library.SaveManager = SaveManager
 Library.Elements = Elements
 
 function Library:CreateWindow(Config)
-    assert(Config.Title, "Window - Missing Title")
+    Config = Config or {}
 
     if Library.Window then
-        print("You cannot create more than one window.")
         return
     end
+
+    local PlaceId = Config.PlaceId or game.PlaceId
+    local Ok, GameInfo = pcall(function()
+        return MarketplaceService:GetProductInfo(PlaceId)
+    end)
+
+    local GameTitle = (Ok and GameInfo and GameInfo.Name) or "Game"
+    local GameImage = (Ok and GameInfo and GameInfo.IconImageAssetId) or ""
 
     Library.MinimizeKey = Config.MinimizeKey or Enum.KeyCode.LeftControl
     Library.Theme = "Darker"
@@ -4212,11 +4251,10 @@ function Library:CreateWindow(Config)
     local Window = Components.Window({
         Parent = GUI,
         Size = Config.Size,
-        Title = Config.Title,
-        Icon = Config.Icon,
-        Image = Config.Image,
+        Title = GameTitle,
+        Image = GameImage,
         BackgroundTransparency = 0,
-        SubTitle = Config.SubTitle,
+        SubTitle = Config.Title,
         TabWidth = Config.TabWidth,
     })
 
