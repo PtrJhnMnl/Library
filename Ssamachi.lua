@@ -263,7 +263,7 @@ function Library:SafeCallback(Function, ...)
         if not I then
             return Library:Notify({
                 Title = "Interface",
-                Content = "Callback error",
+                Content = "Callback Error",
                 SubContent = Event,
                 Duration = 5,
             })
@@ -271,7 +271,7 @@ function Library:SafeCallback(Function, ...)
 
         return Library:Notify({
             Title = "Interface",
-            Content = "Callback error",
+            Content = "Callback Error",
             SubContent = Event:sub(I + 1),
             Duration = 5,
         })
@@ -4346,7 +4346,7 @@ function Library:CreateWindow(Config)
         local HolderStartAbs = nil
 
         local function ClampHolderPosition(X, Y)
-            local Viewport = Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize or Vector2.new(1920, 1080)
+            local Viewport = Camera.ViewportSize or Vector2.new(1920, 1080)
             local Size = Holder.AbsoluteSize
             local MaxX = math.max(0, Viewport.X - Size.X)
             local MaxY = math.max(0, Viewport.Y - Size.Y)
@@ -4419,7 +4419,7 @@ function Library:LoadConfiguration(Name)
     Name = Name or Library.ConfigName
 
     if not Name then
-        return false, "no config name (pass ConfigName to CreateWindow or Name here)"
+        return false, "No Config Name (pass ConfigName to CreateWindow or Name here)"
     end
 
     SaveManager:SetLibrary(Library)
