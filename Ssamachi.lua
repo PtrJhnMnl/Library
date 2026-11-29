@@ -213,8 +213,12 @@ function Creator.OverrideTag(ObjectRef, Properties)
     end
 end
 
+local LastYield = os.clock()
+
 function Creator.New(Name, Properties, Children)
-    task.wait()
+    if os.clock() - LastYield >= 0.005 then
+        task.wait(); LastYield = os.clock()
+    end
 
     local Object = Instance.new(Name)
     local Parent = Properties and Properties.Parent
