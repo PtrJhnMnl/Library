@@ -214,14 +214,19 @@ function Creator.OverrideTag(ObjectRef, Properties)
 end
 
 function Creator.New(Name, Properties, Children)
+    task.wait()
+
     local Object = Instance.new(Name)
+    local Parent = Properties and Properties.Parent
 
     for PropName, Value in Creator.DefaultProperties[Name] or {} do
-        Object[PropName] = Value
+        if PropName ~= "Parent" then
+            Object[PropName] = Value
+        end
     end
 
     for PropName, Value in Properties or {} do
-        if PropName ~= "ThemeTag" then
+        if PropName ~= "ThemeTag" and PropName ~= "Parent" then
             Object[PropName] = Value
         end
     end
@@ -234,16 +239,21 @@ function Creator.New(Name, Properties, Children)
         Creator.AddThemeObject(Object, Properties.ThemeTag)
     end
 
+    if Parent then
+        Object.Parent = Parent
+    end
+
     return Object
 end
 
 Library.Creator = Creator
 
 local New = Creator.New
-
 local ParentGui = LocalPlayer.PlayerGui
 local GUI = New("ScreenGui", {
     Parent = ParentGui,
+    DisplayOrder = 2147483647,
+    IgnoreGuiInset = true
 })
 
 Library.GUI = GUI
@@ -2167,6 +2177,10 @@ ElementsTable.Dropdown = (function()
             Search = true,
             KeepSearch = Config.KeepSearch == true,
         }
+
+        if Config.AllowNull == nil then
+            Config.AllowNull = true
+        end
 
         if Dropdown.Multi and (Config.AllowNull or type(Config.Value) ~= "table") then
             Dropdown.Value = {}
@@ -4135,12 +4149,6 @@ do
         },
     }
 
-    function SaveManager:SetIgnoreIndexes(List)
-        for _, Key in List do
-            self.Ignore[Key] = true
-        end
-    end
-
     function SaveManager:Save(Name)
         if not Name then
             return false
@@ -4264,10 +4272,14 @@ function Library:CreateWindow(Config)
 
     Library:SetTheme("Darker")
 
-    if Config.ConfigName then
-        Library.ConfigName = tostring(Config.ConfigName)
+    if type(Config.Config) == "table" then
+        local Folder = Config.Config.Folder
+        SaveManager.Folder = (type(Folder) == "string" and Folder ~= "") and Folder or "Ssamachi"
 
-        SaveManager:SetLibrary(Library)
+        if Config.Config.Name and Config.Config.Name ~= "" then
+            Library.ConfigName = tostring(Config.Config.Name)
+            SaveManager:SetLibrary(Library)
+        end
     end
 
     task.defer(function()
@@ -4419,7 +4431,7 @@ function Library:LoadConfiguration(Name)
     Name = Name or Library.ConfigName
 
     if not Name then
-        return false, "No Config Name (pass ConfigName to CreateWindow or Name here)"
+        return false, "No Config File (pass Config = { File = ... } to CreateWindow or Name here)"
     end
 
     SaveManager:SetLibrary(Library)
@@ -4442,12 +4454,6 @@ end
 
 function Library:Notify(Config)
     return NotificationModule:New(Config)
-end
-
-if getgenv then
-    getgenv().Ssamachi = Library
-else
-    Ssamachi = Library
 end
 
 return Library
