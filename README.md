@@ -12,11 +12,7 @@ local Ssamachi = loadstring(game:HttpGet("https://raw.githubusercontent.com/PtrJ
 
 ```lua
 local Window = Ssamachi:CreateWindow({
-    Title = "Ssamachi",
-    Config = {
-        Folder = "MyFolder",
-        Name = "MyConfig",
-    },
+    Title = "Ssamachi"
 })
 ```
 
@@ -117,10 +113,7 @@ Shared element methods available where applicable:
 
 ```lua
 Section:AddButton({
-    Title = "Click Me",
-    Callback = function()
-        -- action
-    end
+    Title = "Click Me"
 })
 ```
 
@@ -145,10 +138,7 @@ Note: Buttons are not saved or loaded by the config system.
 
 ```lua
 Section:AddToggle({
-    Title = "Toggle",
-    Callback = function(Value)
-        Toggle = Value
-    end
+    Title = "Toggle"
 })
 ```
 
@@ -181,10 +171,7 @@ Section:AddSlider({
     Default = 50,
     Min = 0,
     Max = 100,
-    Rounding = 1,
-    Callback = function(Value)
-        Slider = Value
-    end
+    Rounding = 1
 })
 ```
 
@@ -217,10 +204,7 @@ Element methods:
 ```lua
 Section:AddDropdown({
     Title = "Dropdown",
-    Values = { "One", "Two", "Three" },
-    Callback = function(Value)
-        Dropdown = Value
-    end
+    Values = { "One", "Two", "Three" }
 })
 ```
 
@@ -255,10 +239,7 @@ Element methods:
 ```lua
 Section:AddKeybind({
     Title = "Keybind",
-    Default = "E",
-    Callback = function(Value)
-        Keybind = Value
-    end
+    Default = "E"
 })
 ```
 
@@ -292,10 +273,7 @@ Element methods:
 ```lua
 Section:AddColorpicker({
     Title = "Color",
-    Default = Color3.fromRGB(255, 0, 0),
-    Callback = function(Value)
-        Color = Value
-    end
+    Default = Color3.fromRGB(255, 0, 0)
 })
 ```
 
@@ -326,10 +304,7 @@ Element methods:
 
 ```lua
 Section:AddInput({
-    Title = "Input",
-    Callback = function(Value)
-        Input = Value
-    end
+    Title = "Input"
 })
 ```
 
@@ -362,8 +337,7 @@ Element methods:
 
 ```lua
 Section:AddParagraph({
-    Title = "Info",
-    Content = "This is a paragraph of text."
+    Title = "Info"
 })
 ```
 
