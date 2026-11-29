@@ -115,7 +115,7 @@ Shared element methods available where applicable:
 Section:AddButton({
     Title = "Click Me",
     Callback = function()
-        -- action
+        print("Click")
     end
 })
 ```
