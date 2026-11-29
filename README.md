@@ -13,7 +13,10 @@ local Ssamachi = loadstring(game:HttpGet("https://raw.githubusercontent.com/PtrJ
 ```lua
 local Window = Ssamachi:CreateWindow({
     Title = "Ssamachi",
-    ConfigName = "MyConfig",
+    Config = {
+        Folder = "MyFolder",
+        Name = "MyConfig",
+    },
 })
 ```
 
@@ -25,7 +28,9 @@ local Window = Ssamachi:CreateWindow({
 | `PlaceId` | number | `game.PlaceId` | No |
 | `Size` | UDim2 | `UDim2.fromOffset(600, 480)` | No |
 | `TabWidth` | number | `160` | No |
-| `ConfigName` | string | `nil` | No |
+| `Config` | table | `nil` | No |
+| `Config.Folder` | string | `"Ssamachi"` | No |
+| `Config.Name` | string | `nil` | No |
 | `MinimizeKey` | Enum.KeyCode | `Enum.KeyCode.LeftControl` | No |
 | `Minimizer` | boolean | `false` | No |
 
@@ -114,7 +119,7 @@ Shared element methods available where applicable:
 Section:AddButton({
     Title = "Click Me",
     Callback = function()
-        print("Clicked")
+        -- action
     end
 })
 ```
@@ -142,15 +147,7 @@ Note: Buttons are not saved or loaded by the config system.
 Section:AddToggle({
     Title = "Toggle",
     Callback = function(Value)
-        print("Toggle:", Value)
-    end
-})
-
--- Ignore config saving for this toggle:
-Section:AddToggle(true, {
-    Title = "Temp Toggle",
-    Callback = function(Value)
-        print("Temp Toggle:", Value)
+        Toggle = Value
     end
 })
 ```
@@ -186,7 +183,7 @@ Section:AddSlider({
     Max = 100,
     Rounding = 1,
     Callback = function(Value)
-        print("Slider:", Value)
+        Slider = Value
     end
 })
 ```
@@ -222,7 +219,7 @@ Section:AddDropdown({
     Title = "Dropdown",
     Values = { "One", "Two", "Three" },
     Callback = function(Value)
-        print("Dropdown:", Value)
+        Dropdown = Value
     end
 })
 ```
@@ -237,7 +234,7 @@ Section:AddDropdown({
 | `Values` | table | `nil` | Yes |
 | `Default` | string / table | `nil` | No |
 | `Multi` | boolean | `false` | No |
-| `AllowNull` | boolean | `false` | No |
+| `AllowNull` | boolean | `true` | No |
 | `KeepSearch` | boolean | `false` | No |
 | `Callback` | function | `function(Value) end` | No |
 
@@ -260,7 +257,7 @@ Section:AddKeybind({
     Title = "Keybind",
     Default = "E",
     Callback = function(Value)
-        print("Keybind:", Value)
+        Keybind = Value
     end
 })
 ```
@@ -297,7 +294,7 @@ Section:AddColorpicker({
     Title = "Color",
     Default = Color3.fromRGB(255, 0, 0),
     Callback = function(Value)
-        print("Color:", Value)
+        Color = Value
     end
 })
 ```
@@ -331,7 +328,7 @@ Element methods:
 Section:AddInput({
     Title = "Input",
     Callback = function(Value)
-        print("Input:", Value)
+        Input = Value
     end
 })
 ```
@@ -392,8 +389,8 @@ Note: Paragraphs are not saved or loaded by the config system.
 Window:Dialog({
     Title = "Confirm",
     Buttons = {
-        { Title = "Yes", Callback = function() print("yes") end },
-        { Title = "No", Callback = function() print("no") end }
+        { Title = "Yes", Callback = function() end },
+        { Title = "No", Callback = function() end }
     }
 })
 ```
@@ -453,7 +450,7 @@ Ssamachi:SaveConfiguration()
 
 | Arg | Type | Default | Required |
 |---|---|---|---|
-| `Name` | string | `Window.ConfigName` | No |
+| `Name` | string | `Config.Name` | No |
 
 Returns: `boolean`
 
@@ -471,7 +468,7 @@ Ssamachi:LoadConfiguration()
 
 | Arg | Type | Default | Required |
 |---|---|---|---|
-| `Name` | string | `Window.ConfigName` | No |
+| `Name` | string | `Config.Name` | No |
 
 Returns: `boolean`
 
@@ -485,7 +482,7 @@ Elements are ordered strictly by creation order. Each `Add*` call assigns an inc
 
 ### Config Persistence
 
-The following element types are saved and loaded automatically when a `ConfigName` is set (unless `true` is passed as the first argument):
+The following element types are saved and loaded automatically when `Config = { Name = "..." }` is set (unless `true` is passed as the first argument):
 
 - `Toggle`
 - `Slider`
@@ -499,7 +496,7 @@ The following element types are **not** saved:
 - `Button`
 - `Paragraph`
 
-Config files are stored as JSON in the `Ssamachi` folder.
+Config files are stored as JSON in `Config.Folder` (defaults to `"Ssamachi"` if not provided).
 
 ---
 
