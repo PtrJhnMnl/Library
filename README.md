@@ -113,7 +113,10 @@ Shared element methods available where applicable:
 
 ```lua
 Section:AddButton({
-    Title = "Click Me"
+    Title = "Click Me",
+    Callback = function()
+        -- action
+    end
 })
 ```
 
@@ -138,7 +141,10 @@ Note: Buttons are not saved or loaded by the config system.
 
 ```lua
 Section:AddToggle({
-    Title = "Toggle"
+    Title = "Toggle",
+    Callback = function(Value)
+        Toggle = Value
+    end
 })
 ```
 
@@ -171,7 +177,10 @@ Section:AddSlider({
     Default = 50,
     Min = 0,
     Max = 100,
-    Rounding = 1
+    Rounding = 1,
+    Callback = function(Value)
+        Slider = Value
+    end
 })
 ```
 
@@ -204,7 +213,10 @@ Element methods:
 ```lua
 Section:AddDropdown({
     Title = "Dropdown",
-    Values = { "One", "Two", "Three" }
+    Values = { "One", "Two", "Three" },
+    Callback = function(Value)
+        Dropdown = Value
+    end
 })
 ```
 
@@ -239,7 +251,10 @@ Element methods:
 ```lua
 Section:AddKeybind({
     Title = "Keybind",
-    Default = "E"
+    Default = "E",
+    Callback = function(Value)
+        Keybind = Value
+    end
 })
 ```
 
@@ -273,7 +288,10 @@ Element methods:
 ```lua
 Section:AddColorpicker({
     Title = "Color",
-    Default = Color3.fromRGB(255, 0, 0)
+    Default = Color3.fromRGB(255, 0, 0),
+    Callback = function(Value)
+        Color = Value
+    end
 })
 ```
 
@@ -304,7 +322,10 @@ Element methods:
 
 ```lua
 Section:AddInput({
-    Title = "Input"
+    Title = "Input",
+    Callback = function(Value)
+        Input = Value
+    end
 })
 ```
 
