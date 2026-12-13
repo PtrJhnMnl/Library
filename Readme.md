@@ -47,14 +47,14 @@ If you set `Folder`, the file is `<Folder>/<Name>.json`. If `Folder` is nil, the
 
 | Method | Returns | Meaning |
 | --- | --- | --- |
-| `Window:CreateTab(options)` | Tab | Make a tab. Options: `Name`, `Icon`. A string is also accepted. |
-| `Window:SelectTab(tab)` | nil | Open a tab. |
-| `Window:Toggle(visible)` | nil | Show or hide the window. No argument flips it. |
-| `Window:SetTitle(text)` | nil | Change the title text. |
-| `Window:SaveConfig(name)` | boolean, string? | Save all flagged values. Default name is `Config.Name`. |
-| `Window:LoadConfig(name)` | boolean, string? | Load a config. |
+| `Window:CreateTab(Options)` | Tab | Make a tab. Options: `Name`, `Icon`. A string is also accepted. |
+| `Window:SelectTab(Tab)` | nil | Open a tab. |
+| `Window:Toggle(Visible)` | nil | Show or hide the window. No argument flips it. |
+| `Window:SetTitle(Text)` | nil | Change the title text. |
+| `Window:SaveConfig(Name)` | boolean, string? | Save all flagged values. Default name is `Config.Name`. |
+| `Window:LoadConfig(Name)` | boolean, string? | Load a config. |
 | `Window:ListConfigs()` | table | Sorted config names in the window folder. |
-| `Window:DeleteConfig(name)` | boolean, string? | Delete a config file. |
+| `Window:DeleteConfig(Name)` | boolean, string? | Delete a config file. |
 | `Window:Destroy()` | nil | Save pending changes, turn off toggles, remove the window. |
 
 ### `Window:CreateTab(options)`
@@ -69,7 +69,7 @@ If you set `Folder`, the file is `<Folder>/<Name>.json`. If `Folder` is nil, the
 | Method | Returns | Meaning |
 | --- | --- | --- |
 | `Tab:Select()` | nil | Open this tab. |
-| `Tab:CreateSection(name)` | Section | Add a section. A table with `Name` or `Title` is also accepted. |
+| `Tab:CreateSection(Name)` | Section | Add a section. A table with `Name` or `Title` is also accepted. |
 
 ## Section
 
@@ -77,7 +77,7 @@ A section holds elements. It has every `Create*` method below, plus:
 
 | Method | Meaning |
 | --- | --- |
-| `Section:SetText(text)` | Change the section header. |
+| `Section:SetText(Text)` | Change the section header. |
 | `Section:Destroy()` | Remove the section and its elements. |
 
 ## Elements
@@ -86,8 +86,8 @@ Every element handle has these:
 
 | Method / field | Meaning |
 | --- | --- |
-| `Handle:SetText(text)` | Change the row label. |
-| `Handle:SetVisible(visible)` | Show or hide the row. |
+| `Handle:SetText(Text)` | Change the row label. |
+| `Handle:SetVisible(Visible)` | Show or hide the row. |
 | `Handle:Destroy()` | Remove the row and clear its flag. |
 | `Handle.Instance` | The root Frame of the row. |
 
