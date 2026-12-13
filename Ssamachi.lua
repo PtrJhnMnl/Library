@@ -399,7 +399,7 @@ local function Fire(Callback, ...)
 		local Ok, Err = pcall(Callback, ...)
 
 		if not Ok then
-			warn("[Ssamachi UI] callback error: " .. tostring(Err))
+			warn("[Ssamachi UI] Callback Error: " .. tostring(Err))
 		end
 	end, ...)
 end
